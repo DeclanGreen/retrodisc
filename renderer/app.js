@@ -873,12 +873,14 @@ function lyricsTarget() {
   const idx = $('lyFollow').checked && S.playingTrack != null ? S.playingTrack : sel ?? S.playingTrack;
   const t = S.disc.tracks.find((x) => x.index === idx);
   if (!t || !t.title) return null;
-  // Track titled "Artist - Song" wins; otherwise take the artist from the disc title.
+  // Track titled "Artist - Song" wins; otherwise take the artist from the disc title,
+  // and failing that from the album the cover art was matched to.
   const parts = t.title.split(/\s+-\s+/);
   const discParts = (S.disc.title || '').split(/\s+[-–—\/]\s+/);
+  const artArtist = S.art.title === S.disc.title ? S.art.source?.artist || '' : '';
   return {
     index: t.index, seconds: t.seconds,
-    artist: parts.length > 1 ? parts[0] : discParts.length > 1 ? discParts[0] : '',
+    artist: parts.length > 1 ? parts[0] : discParts.length > 1 ? discParts[0] : /^various/i.test(artArtist) ? '' : artArtist,
     title: parts.length > 1 ? parts.slice(1).join(' - ') : t.title,
   };
 }
