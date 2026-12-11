@@ -368,6 +368,7 @@ async function loadDiscArt(title, opts) {
     if (S.art.title === title) S.art.loading = false;
   }
   render();
+  artChanged(title);
 }
 
 $('connectBtn').onclick = () => S.connected
@@ -575,7 +576,7 @@ $('artSearch').onclick = async () => {
   $('artSearch').disabled = true; $('artStatus').textContent = 'Searching MusicBrainz…';
   try {
     const r = await window.md.getArt(title, { force: true, artist: $('artArtist').value, album: $('artAlbum').value });
-    if (r) { S.art = { title: S.disc?.title, url: r.url, source: r.source, loading: false }; render(); showArtPreview(); }
+    if (r) { S.art = { title: S.disc?.title, url: r.url, source: r.source, loading: false }; render(); showArtPreview(); artChanged(title); }
     else $('artStatus').textContent = 'No cover found. Try fewer words, check the spelling, or choose your own image.';
   } catch (e) { $('artStatus').textContent = `Search failed: ${e.message}. Are you online?`; }
   $('artSearch').disabled = false;
@@ -583,12 +584,12 @@ $('artSearch').onclick = async () => {
 $('artChoose').onclick = async () => {
   try {
     const r = await window.md.chooseArt(S.disc.title);
-    if (r) { S.art = { title: S.disc.title, url: r.url, source: null, manual: true, loading: false }; render(); showArtPreview(); }
+    if (r) { S.art = { title: S.disc.title, url: r.url, source: null, manual: true, loading: false }; render(); showArtPreview(); artChanged(S.disc.title); }
   } catch (e) { $('artStatus').textContent = e.message; }
 };
 $('artRemove').onclick = async () => {
   await window.md.clearArt(S.disc.title);
-  S.art = { title: S.disc.title, url: null, source: null, loading: false }; render(); showArtPreview();
+  S.art = { title: S.disc.title, url: null, source: null, loading: false }; render(); showArtPreview(); artChanged(S.disc.title);
 };
 $('artAuto').onchange = (e) => window.md.setSettings({ onlineArt: e.target.checked });
 ['artArtist', 'artAlbum'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('artSearch').click(); } }));
@@ -1155,6 +1156,11 @@ function libArt(title) {
   if (!title || !title.trim()) return Promise.resolve(null);
   if (!LIB.art.has(title)) LIB.art.set(title, window.md.getArt(title, { cacheOnly: true }).then((r) => r?.url || null).catch(() => null));
   return LIB.art.get(title);
+}
+// A cover was fetched, chosen or removed: forget what the library had for that disc and redraw it.
+function artChanged(title) {
+  LIB.art.delete(title);
+  if (S.tab === 'library') drawLibrary(false);
 }
 $('libExport').onclick = async () => {
   try { const r = await window.md.libraryExport(); if (r) toast(`Saved ${r.count} disc${r.count === 1 ? '' : 's'} to ${r.path}`); }
