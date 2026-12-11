@@ -418,10 +418,12 @@ body.onclick = (e) => {
     S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); S.anchor = i;
   } else { S.sel = new Set([i]); S.anchor = i; }
   render();
+  // Double-click renames. Counted here because render() rebuilds the rows, so a dblclick event never fires.
+  if (e.detail === 2 && !e.shiftKey && !e.ctrlKey && !e.metaKey) renameRow(i);
 };
-body.ondblclick = (e) => {
-  const tr = e.target.closest('tr'); if (!tr || !canEdit()) return;
-  const t = S.disc.tracks.find((x) => x.index === +tr.dataset.i);
+function renameRow(i) {
+  if (!canEdit()) return;
+  const t = S.disc.tracks.find((x) => x.index === i);
   openRename(`Rename track ${t.index + 1}`, t.title, (v) => busy('Renaming…', async () => { await window.md.renameTrack(t.index, v); await refresh(); }));
 };
 let dragFrom = null;
