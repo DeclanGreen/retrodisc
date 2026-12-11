@@ -320,4 +320,5 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 4px; color: 
 .lib-tracks li:first-child { border-top: 0; }
 .lib-tracks li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-tracks li em { flex: none; font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lib-tracks li.hit span { color: var(--accent); font-weight: 600; }
 .lib-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 12px 12px 70px; }

@@ -1133,14 +1133,22 @@ async function drawLibrary(reload = true) {
     head.onclick = () => { LIB.open.has(e.id) ? LIB.open.delete(e.id) : LIB.open.add(e.id); drawLibrary(false); };
     card.append(head);
     libArt(e.title).then((url) => { if (url) { art.textContent = ''; art.style.backgroundImage = `url("${url}")`; } });
+    const found = (tr) => !!q && (tr.title || '').toLowerCase().includes(q);
+    const trackRow = (tr, i) => {
+      const li = document.createElement('li'); if (found(tr)) li.className = 'hit';
+      const nm = document.createElement('span'); nm.textContent = `${i + 1}. ${tr.title || 'No title'}`;
+      const tm = document.createElement('em'); tm.textContent = fmt(tr.seconds) + (tr.encoding !== 'SP' ? ' ' + tr.encoding : '');
+      li.append(nm, tm); return li;
+    };
+    // While searching, a closed disc still lists the tracks that matched.
+    if (!LIB.open.has(e.id) && e.tracks.some(found)) {
+      const ol = document.createElement('ol'); ol.className = 'lib-tracks';
+      e.tracks.forEach((tr, i) => { if (found(tr)) ol.append(trackRow(tr, i)); });
+      card.append(ol);
+    }
     if (LIB.open.has(e.id)) {
       const ol = document.createElement('ol'); ol.className = 'lib-tracks';
-      for (const tr of e.tracks) {
-        const li = document.createElement('li');
-        const nm = document.createElement('span'); nm.textContent = tr.title || 'No title';
-        const tm = document.createElement('em'); tm.textContent = fmt(tr.seconds) + (tr.encoding !== 'SP' ? ' ' + tr.encoding : '');
-        li.append(nm, tm); ol.append(li);
-      }
+      e.tracks.forEach((tr, i) => ol.append(trackRow(tr, i)));
       if (!e.tracks.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'This disc was empty.'; ol.append(li); }
       const row = document.createElement('div'); row.className = 'lib-actions';
       const btn = (label, fn, cls = 'ghost small-btn') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = fn; row.append(b); };
